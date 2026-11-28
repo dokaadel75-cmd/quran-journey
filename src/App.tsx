@@ -5,7 +5,7 @@ import { initialState,loadState,saveState } from './storage';
 import { isDue,reviewPage } from './revision';
 const today=()=>new Date().toISOString().slice(0,10);
 function App(){
- const [state,setState]=useState<AppState>(()=>loadState()); const [pageInput,setPageInput]=useState(''); const [tab,setTab]=useState<'home'|'memorization'|'review'|'reading'>('home');
+ const [state,setState]=useState<AppState>(()=>{const loaded=loadState();if(loaded.readingDate!==today())return {...loaded,readingDone:false,readingDate:today()};return loaded;}); const [pageInput,setPageInput]=useState(''); const [tab,setTab]=useState<'home'|'memorization'|'review'|'reading'>('home');
  useEffect(()=>saveState(state),[state]);
  const due=useMemo(()=>state.pages.filter(p=>isDue(p)),[state.pages]);
  const addPage=()=>{const n=Number(pageInput);if(!Number.isInteger(n)||n<1||n>604||state.pages.some(p=>p.page===n))return;const p:MemorizedPage={page:n,memorizedAt:new Date().toISOString(),reviewCount:0,streak:0};setState(s=>({...s,pages:[...s.pages,p].sort((a,b)=>a.page-b.page)}));setPageInput('');};
